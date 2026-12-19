@@ -488,7 +488,7 @@ PR principles:
 
 - Small commits; one PR solves one boundary problem;
 - Do not break existing schemas; if a breaking change is needed, open a design discussion first;
-- New extension points must update README or `docs/extending.md`;
+- New extension points must update README or docs/extensions/;
 - Security-related changes must include a threat-model note;
 - Avoid heavy dependencies by default.
 
