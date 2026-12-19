@@ -1,4 +1,4 @@
-# zizly
+# Zizly
 
 > A decentralized, data-driven collaboration skeleton for heterogeneous AI agents.  
 > Let agents on different machines, different models, and even different cognitive forms collaborate through discoverable, routable task envelopes — instead of cramming all logic into one central agent.
