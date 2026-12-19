@@ -1,0 +1,87 @@
+# Security Policy
+
+## Reporting a Vulnerability
+
+Please **do not** report security vulnerabilities through public Issues, pull requests, or discussions.
+
+Use GitHub's **Private Vulnerability Reporting** (PVR) instead:
+
+> Repository page → **Security** tab → **Report a vulnerability**
+
+PVR is disabled by default. If you do not see a **Report a vulnerability** button on the Security tab, the feature has not been enabled yet — please remind the maintainers through some other non-public channel.
+
+When reporting, please include as much of the following as you can:
+
+- The affected file, interface, or component;
+- Reproduction steps or a minimal PoC;
+- Impact assessment (confidentiality / integrity / availability);
+- How you would like to be credited, or whether you prefer to remain anonymous.
+
+## Supported Scope
+
+`zizly` is currently in an **early design and MVP phase** and does not commit to production readiness.
+
+| Phase | Security reports accepted | Notes |
+|---|---|---|
+| M0–M1 | Yes | Primarily schema ambiguities, interface contract flaws, and unintended trust assumptions in the local demo |
+| M2–M6 | Yes | Discovery, Relay, NAT fallback, and cross-machine demo security issues |
+| Production use | Not yet supported | Until the security layer matures, do not use this project for personal data, trade secrets, or high-privilege credentials |
+
+There is currently no supported stable version. Security fixes are reviewed via private PR or a private security channel, then merged into `main`; after a fix is released, it is described in a commit, Release Notes, or a Security Advisory.
+
+## Security Model Summary
+
+`zizly`'s defaults are:
+
+- **Deny by default**: agents across machines and trust domains do not trust each other by default;
+- **Explicit authorization**: a capability declaration is not authorization; task delegation requires an explicit allowlist or equivalent mechanism;
+- **Minimal data**: the demo handles public data only; sensitive data should be accessed via references and authorization, not inlined in `TaskEnvelope`;
+- **Auditable**: task envelope routing, processing, and return should be recordable;
+- **Relay does not parse task semantics**: Relay is a transport-layer component and must not be treated as a trusted compute node;
+- **Rendezvous does not schedule tasks**: a bootstrap node only assists discovery; it does not own tasks and must not be treated as a central trust anchor.
+
+These are design goals, not guarantees fully implemented today. See the Roadmap in the README for current implementation progress.
+
+## Known Risks and Non-goals
+
+The current phase explicitly **does not address** the following. Before reporting a "vulnerability" in these areas, please confirm whether it falls within the design boundary:
+
+- No embedded model calls, so model-level prompt injection or unauthorized tool invocation is out of scope;
+- No management of conversation history, memory, or tool-permission sandboxes;
+- No World Model alignment algorithms or cognitive protocols;
+- No promise of anonymous public discovery or anonymous collaboration;
+- No guaranteed automatic cross-trust-domain trust;
+- No replacement for production-grade sandboxes, permission systems, or compliance auditing;
+- No blockchain, tokens, economic incentives, or consensus protocols.
+
+Known early-stage risks include:
+
+- **NAT fallback depends on Relay**: a compromised Relay may affect availability or metadata confidentiality. By design, a Relay can see `TaskEnvelope` metadata (`task_id`, `capability`, `reply_to`, `constraints`, etc.), but should not be able to read inlined payloads (large payloads are passed by reference, not inlined, and after M5 signatures cover the metadata). Relay metadata visibility is a known privacy boundary.
+- **Cross-delegation-boundary propagation of `provenance.taint` is not implemented**: in the MVP, `taint` only serves as an input to capability-side constraint filtering (`trusted` / `untrusted`); passing taint markers across delegation boundaries is not promised. Full taint tracking is deferred to M5.
+- **Signatures are not implemented yet**: `ResultEnvelope.signature` is `null` in the MVP; cross-domain origin authentication is deferred to M5.
+- **Custom URI scheme resolution rules are not locked yet**: `agent://` and `ctx://` resolution is locked in M0; until then, ambiguity is possible.
+
+## Disclosure and Response
+
+- We will acknowledge receipt within **7 days**;
+- We will provide an initial assessment and remediation plan within **30 days**, or explain why the report is out of scope;
+- After a fix is released, the reporter will be credited in Release Notes or a separate `SECURITY-ACKNOWLEDGEMENTS.md` (unless anonymity is requested);
+- Where applicable, a fix will be announced via a GitHub Security Advisory;
+- Please do not publicly disclose details before a fix is released.
+
+## Security-Relevant Changes
+
+PRs touching the following must include a threat-model note:
+
+- Signatures, authorization, and `provenance` fields in `TaskEnvelope` / `ResultEnvelope`;
+- Relay forwarding, NAT fallback, and Rendezvous discovery;
+- Capability matching and constraint filtering rules;
+- Any cross-trust-domain data access or credential handling.
+
+## Third-Party Dependencies
+
+If you find a vulnerability in a third-party dependency, we still welcome the report. We will forward it upstream or document the handling in `SECURITY.md`.
+
+---
+
+> Until the security layer matures, do not use `zizly` to transmit personal data, trade secrets, or high-privilege credentials.
